@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TransLogix Dashboard</title>
+    <!-- Стили: Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Интерактивность: HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        .htmx-request { opacity: 0.5; transition: opacity 0.3s; }
+        body { background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Навигация -->
+    <nav class="bg-blue-900 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-wide">📦 TransLogix AI</h1>
+            <span class="text-sm text-blue-200">Система управления логистикой</span>
+        </div>
+    </nav>
+
+    <div class="container mx-auto mt-8 p-4 grid grid-cols-1 md:grid-cols-2 gap-8">
+
+        <!-- Секция 1: Создание заказа -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold mb-4 text-blue-900 border-b pb-2">🚚 Новый заказ</h2>
+            <form hx-post="/api/orders/" hx-trigger="submit" hx-target="#order-result" hx-swap="innerHTML" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium">Клиент</label>
+                    <input type="text" name="customer" required class="w-full border p-2 rounded focus:ring-2 focus:ring-blue-500 outline-none" placeholder="ООО Ромашка">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium">Координата X</label>
+                        <input type="number" step="0.1" name="dest_x" required class="w-full border p-2 rounded" placeholder="0.0">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium">Координата Y</label>
+                        <input type="number" step="0.1" name="dest_y" required class="w-full border p-2 rounded" placeholder="0.0">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium">Вес (кг)</label>
+                    <input type="number" step="0.1" name="weight" required class="w-full border p-2 rounded" placeholder="10.5">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
+                    Создать заказ
+                </button>
+            </form>
+            <div id="order-result" class="mt-4 text-sm"></div>
+        </div>
+
+        <!-- Секция 2: Управление маршрутами -->
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-semibold mb-4 text-green-900 border-b pb-2">🤖 AI Оптимизация</h2>
+            <p class="text-gray-600 mb-4 text-sm">Запустите алгоритм для построения оптимального маршрута доставки по всем активным заказам.</p>
+            
+            <button hx-get="/api/optimize/" hx-trigger="click" hx-target="#route-result" hx-swap="innerHTML" 
+                    class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded transition flex justify-center items-center gap-2">
+                <span>🚀 Запустить оптимизацию</span>
+            </button>
+            
+            <div id="route-result" class="mt-4 p-3 bg-gray-50 rounded border text-sm"></div>
+        </div>
+
+        <!-- Секция 3: Список заказов -->
+        <div class="bg-white p-6 rounded-lg shadow-md md:col-span-2">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">📋 Активные заказы</h2>
+            <!-- Кнопка обновления списка -->
+            <button hx-get="/api/orders-list/" hx-trigger="load, click from:body" hx-target="#orders-table" class="mb-2 text-xs text-blue-500 hover:underline">
+                🔄 Обновить список
+            </button>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-600 text-sm uppercase">
+                            <th class="p-3 border-b">ID</th>
+                            <th class="p-3 border-b">Клиент</th>
+                            <th class="p-3 border-b">Координаты</th>
+                            <th class="p-3 border-b">Вес</th>
+                            <th class="p-3 border-b">Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-table" class="text-sm">
+                        <!-- Сюда HTMX загрузит данные -->
+                        <tr><td colspan="5" class="p-4 text-center text-gray-500">Загрузка данных...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center mt-12 mb-6 text-gray-400 text-xs">
+        TransLogix MVP &copy; 2023 | Powered by Vibe-Coding
+    </footer>
+
+</body>
+</html>
